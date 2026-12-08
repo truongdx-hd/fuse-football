@@ -113,7 +113,7 @@ function keepGoal(match, p, dt) {
     p.react += dt;
     // the keeper facing you is a shade slower than your own, so a well-placed shot pays
     const facingYou = match.humanSide >= 0 && p.side !== match.humanSide;
-    if (p.react > (facingYou ? 0.15 : 0.07) + ball.heat * 0.045) {
+    if (p.react > (facingYou ? 0.14 : 0.07) + ball.heat * 0.056) {
       const t = Math.max(0, (lineX - ball.x) / ball.vx);
       const y = clamp(ball.y + ball.vy * t, GOAL.top - 1, GOAL.bottom + 1);
       if (Math.abs(y - p.y) > 1.2 && p.dive <= 0) { p.dive = 0.55; p.diveY = Math.sign(y - p.y); }
