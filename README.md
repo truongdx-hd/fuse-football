@@ -10,9 +10,9 @@ Before every cup tie a match-day screen shows the bracket so far, the next rival
 
 ![A lit fuse shot](screenshots/1-fuse-shot.jpg)
 
-![Match day: bracket and line-ups before the semi-final](screenshots/2-match-day.jpg)
+![A fuse goal: camera in, the stand on its feet](screenshots/2-goal.jpg)
 
-![A red card and a penalty](screenshots/3-penalty.jpg)
+![A team press closing down the ball carrier](screenshots/3-press.jpg)
 
 ![Full time and the cup bracket](screenshots/4-full-time.jpg)
 

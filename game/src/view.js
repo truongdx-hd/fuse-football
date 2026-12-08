@@ -172,6 +172,24 @@ export function drawPress(ctx, match) {
   ctx.stroke();
 }
 
+// The card for a press as it starts: who is closed down, and what the running costs.
+const pressStart = { match: null, at: -1, seen: -1 };
+
+export function drawPressCard(ctx, match) {
+  const carrier = match.ball.owner;
+  if (!carrier || match.phase !== 'play' || !match.teams[1 - carrier.side].press) return;
+  const side = 1 - carrier.side;
+  if (pressStart.match !== match || match.time - pressStart.seen > 0.2) Object.assign(pressStart, { match, at: match.time });
+  pressStart.seen = match.time;
+  const card = match.move && match.time - match.move.at <= 1.4;
+  if (card || match.time - pressStart.at > 1.6) return;
+  panel(ctx, 278, 640, 724, 118, 'rgba(14,8,28,0.94)');
+  panel(ctx, 278, 640, 724, 6, TEAMS[side].shirt, 3);
+  text(ctx, `${TEAMS[side].name} PRESS!`, 640, 674, 44, '#ff4d7a');
+  text(ctx, `TWO CLOSE DOWN ${carrier.name.toUpperCase()}`, 640, 714, 30, '#fff');
+  text(ctx, 'SPRINTING DRAINS STAMINA · TIRED SHOTS SPRAY WIDE', 640, 743, 21, '#ffb13d');
+}
+
 export function drawFullTime(ctx, match, cup) {
   const [a, b] = match.teams;
   panel(ctx, 0, 124, SCREEN.width, 640, 'rgba(10,6,24,0.55)', 0);
@@ -907,6 +925,7 @@ export function drawScene(ctx, match, view) {
   drawControls(ctx);
   drawStaminaBoards(ctx, match);
   drawMoveCard(ctx, match);
+  drawPressCard(ctx, match);
   drawBanner(ctx, match);
   if (view.screen === 'title') {
     drawTitle(ctx, view.setup, view.cup);

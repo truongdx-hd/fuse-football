@@ -91,19 +91,20 @@ const seeds = Array.from({ length: 150 }, (_, i) => 1000 + i * 31);
 // Seed and clock were picked from 1500 simulated matches as the frame where the fewest figures overlap.
 console.log(await playUntil([23258], `(m) => m.time > 29.96 && m.ball.kind === 'shot' && m.ball.heat >= 3`));
 await shoot('1-fuse-shot.jpg');
-// match day: the setup screen before the semi-final, with the bracket and both line-ups
-await run(`(async () => {
-  const { createCup, settleRound } = await import('./src/rules.js');
-  const f = window.__fuse, cup = createCup(7);
-  settleRound(cup, 3, 1);
-  f.game.cup = cup;
-  f.game.screen = 'title';
-  f.render();
-})()`);
-await shoot('2-match-day.jpg');
-// discipline: the referee holds up a card and the penalty is on the spot
-console.log(await playUntil([...seeds, ...seeds.map((n) => n + 5000), ...seeds.map((n) => n + 9000)], `(m) => m.phase === 'restart' && m.wait < 1.2 && m.penalty && m.penalty.side === 0 && !!m.referee.card`));
-await shoot('3-penalty.jpg');
+// the goal: a lit-fuse goal for the orange side, camera pushed in, their stand on its feet
+console.log(await playUntil(seeds, `(m) => m.phase === 'goal' && m.wait < 2.1 && m.ball.x > 50 && m.banner.side === 0 && m.banner.sub.includes('FUSE')`));
+await shoot('2-goal.jpg');
+// the press: two orange chasers close on the ball carrier, nobody standing on top of anybody
+console.log(await playUntil([...seeds, ...seeds.map((n) => n + 5000)], `(m) => {
+  const c = m.ball.owner;
+  if (!c || c.side !== 1 || c.role === 'keeper' || m.phase !== 'play' || !m.teams[0].press) return false;
+  if (c.x < 25 || c.x > 75 || c.y < 14 || c.y > 46 || m.time < 20) return false;
+  const near = m.players.filter((p) => p.side === 0 && p.role !== 'keeper').map((p) => Math.hypot(p.x - c.x, p.y - c.y)).sort((a, b) => a - b);
+  const clear = m.players.every((p, i) => m.players.every((q, j) => i >= j || Math.hypot(p.x - q.x, (p.y - q.y) * 1.4) > 9.5));
+  const open = m.players.every((p) => p === c || Math.hypot(p.x - c.x, (p.y - c.y) * 1.4) > 10);
+  return clear && open && near[0] > 10 && near[1] < 24;
+}`));
+await shoot('3-press.jpg');
 console.log(await playUntil(seeds.slice(7), `(m) => m.phase === 'fulltime' && m.teams[0].score > m.teams[1].score && m.teams[1].score >= 2 && m.teams[0].yellows + m.teams[1].yellows > 1 && m.teams[0].corners > 1 && m.teams[1].corners > 0`, -1, 1));
 await shoot('4-full-time.jpg');
 
