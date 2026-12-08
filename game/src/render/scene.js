@@ -6,8 +6,22 @@ import { drawPlayer } from './players.js';
 import { drawPassTrail, drawGuides, drawBall, drawShotMeter } from './effects.js';
 import { drawScoreboard, drawControls, drawBanner, drawTitle, drawFullTime } from './hud.js';
 
+// After a goal the camera dives into the scoring end, then pulls back for the restart.
+function goalCamera(ctx, match) {
+  if (match.phase !== 'goal') return;
+  const age = 3 - match.wait;
+  const push = Math.max(0, Math.min(1, age * 3, (2.7 - age) * 3));
+  const zoom = 1 + 0.72 * push;
+  const focusX = 640 + (match.ball.x < 50 ? -266 : 266) * push;
+  const focusY = 400 - 62 * push; // high enough to keep the stand that is going wild in frame
+  ctx.translate(640, 400);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-focusX, -focusY);
+}
+
 export function drawScene(ctx, match, view) {
   ctx.save();
+  goalCamera(ctx, match);
   if (match.shake > 0) ctx.translate(Math.sin(match.time * 90) * match.shake * 7, Math.cos(match.time * 70) * match.shake * 5);
   drawStadium(ctx, match);
   drawPitch(ctx);

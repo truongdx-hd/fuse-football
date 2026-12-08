@@ -67,7 +67,8 @@ export function drawBanner(ctx, match) {
   const big = b.text === 'GOAL!';
   const pop = Math.min(1, b.age * 7);
   ctx.save();
-  ctx.translate(640, big ? 205 : 160);
+  // the goal call sits low and to the side of the action the goal camera is showing
+  ctx.translate(big ? (match.ball.x < 50 ? 930 : 350) : 640, big ? 630 : 160);
   ctx.scale(0.6 + pop * 0.4, 0.6 + pop * 0.4);
   if (big) {
     panel(ctx, -300, -100, 600, 214, 'rgba(14,8,28,0.84)', 24);

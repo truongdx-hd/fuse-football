@@ -7,7 +7,9 @@ const fans = [];
 for (let row = 0; row < 9; row++) {
   for (let x = 6 + (row % 2) * 6; x < SCREEN.width; x += 13) {
     if (Math.abs(x % 214 - 107) < 6) continue; // stairways
-    const side = x < 640 ? 0 : 1;
+    // mostly home fans at their own end, with a travelling block that also jumps for its goals
+    const end = x < 640 ? 0 : 1;
+    const side = random() < 0.66 ? end : 1 - end;
     const roll = random();
     fans.push({
       x: x + random() * 3, y: 112 + row * 12 + (row > 4 ? 9 : 0), side,
