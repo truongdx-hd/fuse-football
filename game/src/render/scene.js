@@ -1,0 +1,47 @@
+// Puts one frame together, back to front.
+import { project } from './camera.js';
+import { drawStadium } from './stadium.js';
+import { drawPitch, drawGoal } from './pitch.js';
+import { drawPlayer } from './players.js';
+import { drawPassTrail, drawGuides, drawBall, drawShotMeter } from './effects.js';
+import { drawScoreboard, drawControls, drawBanner, drawTitle, drawFullTime } from './hud.js';
+
+export function drawScene(ctx, match, view) {
+  ctx.save();
+  if (match.shake > 0) ctx.translate(Math.sin(match.time * 90) * match.shake * 7, Math.cos(match.time * 70) * match.shake * 5);
+  drawStadium(ctx, match);
+  drawPitch(ctx);
+  drawPassTrail(ctx, match);
+  drawGuides(ctx, match, view.aim);
+  drawGoal(ctx, 0);
+  drawGoal(ctx, 100);
+  const actors = match.players.map((p) => ({ y: p.y, paint: () => drawPlayer(ctx, match, p) }));
+  actors.push({ y: match.ball.y + 0.05, paint: () => drawBall(ctx, match) });
+  actors.sort((a, b) => a.y - b.y).forEach((a) => a.paint());
+  drawShotMeter(ctx, match, view.charge);
+  if (match.phase === 'goal') drawConfetti(ctx, match);
+  ctx.restore();
+  drawScoreboard(ctx, match);
+  drawControls(ctx);
+  drawBanner(ctx, match);
+  if (view.screen === 'title') drawTitle(ctx);
+  if (match.phase === 'fulltime') drawFullTime(ctx, match);
+}
+
+function drawConfetti(ctx, match) {
+  const age = 3 - match.wait;
+  const colours = ['#ffd23f', '#ff6a2b', '#ffffff', '#19c3d6', '#ff5c9a'];
+  const mouth = project(match.ball.x < 50 ? 0 : 100, 30, 6);
+  for (let i = 0; i < 220; i++) {
+    const a = i * 2.399;
+    const reach = 40 + ((i * 53) % 330);
+    const x = mouth.x + Math.cos(a) * reach * Math.min(1, age * 1.6) * 1.5;
+    const y = mouth.y + Math.sin(a) * reach * Math.min(1, age * 1.6) * 0.8 + age * age * 22;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(a + age * 5);
+    ctx.fillStyle = colours[i % colours.length];
+    ctx.fillRect(-5, -2.5, 10, 5);
+    ctx.restore();
+  }
+}

@@ -1,0 +1,141 @@
+// The ball, its fire, the numbered passing move on the grass, and aiming guides.
+import { FUSE_MAX, TEAMS } from '../config.js';
+import { project } from './camera.js';
+
+const history = [];
+
+export function drawPassTrail(ctx, match) {
+  match.teams.forEach((team, side) => {
+    for (const [index, leg] of team.trail.entries()) {
+      const fade = Math.max(0, 1 - leg.age / 7);
+      if (!fade) continue;
+      const a = project(leg.x1, leg.y1), b = project(leg.x2, leg.y2);
+      ctx.globalAlpha = fade;
+      ctx.strokeStyle = side === 0 ? '#ffd23f' : '#c8fbff';
+      ctx.lineWidth = 5;
+      ctx.setLineDash([14, 9]);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      ctx.fillStyle = side === 0 ? '#ffd23f' : '#c8fbff';
+      ctx.beginPath();
+      ctx.arc(mx, my, 15, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#1b0e10';
+      ctx.font = '900 19px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(index + 1, mx, my + 1);
+      ctx.globalAlpha = 1;
+    }
+  });
+}
+
+export function drawGuides(ctx, match, aim) {
+  const carrier = match.ball.owner;
+  if (aim && carrier && carrier.side === match.humanSide) {
+    const a = project(carrier.x, carrier.y), b = project(aim.mate.x, aim.mate.y);
+    ctx.strokeStyle = aim.blocked ? '#ff8d6a' : '#ffffff';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([5, 7]);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(b.x, b.y, 28 * b.s, 12 * b.s, 0, 0, 7);
+    ctx.stroke();
+    const chain = match.teams[carrier.side].chain;
+    const call = chain >= FUSE_MAX ? 'HOLD SPACE: FIRE!' : chain === FUSE_MAX - 1 ? 'ONE MORE PASS LIGHTS IT' : '';
+    if (call) {
+      const c = project(carrier.x, carrier.y);
+      ctx.font = '900 26px system-ui, sans-serif';
+      const w = ctx.measureText(call).width + 28;
+      const x = Math.max(w / 2 + 8, Math.min(1272 - w / 2, c.x));
+      const y = c.y - 158 > 260 ? c.y - 158 : c.y + 24;
+      ctx.fillStyle = '#ffd23f';
+      ctx.fillRect(x - w / 2, y, w, 40);
+      ctx.fillStyle = '#240b04';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(call, x, y + 21);
+    }
+  }
+  if (match.humanSide >= 0 && match.teams[match.humanSide].press && carrier && carrier.side !== match.humanSide) {
+    const c = project(carrier.x, carrier.y);
+    ctx.strokeStyle = '#ff5c7a';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 34 + Math.sin(match.time * 12) * 4, 15, 0, 0, 7);
+    ctx.stroke();
+  }
+}
+
+function flame(ctx, x, y, r, hot) {
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+  glow.addColorStop(0, `rgba(255,250,200,${0.95 * hot})`);
+  glow.addColorStop(0.35, `rgba(255,170,30,${0.75 * hot})`);
+  glow.addColorStop(1, 'rgba(255,40,0,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 7);
+  ctx.fill();
+}
+
+export function drawBall(ctx, match) {
+  const ball = match.ball;
+  const ground = project(ball.x, ball.y);
+  const at = project(ball.x, ball.y, ball.z + 0.7);
+  const chain = ball.owner ? match.teams[ball.owner.side].chain : ball.heat;
+  const tail = history[history.length - 1];
+  if (tail && Math.hypot(tail.x - at.x, tail.y - at.y) > 60) history.length = 0; // the ball was moved, not kicked
+  history.push({ x: at.x, y: at.y });
+  if (history.length > 16) history.shift();
+
+  ctx.fillStyle = 'rgba(0,20,8,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(ground.x, ground.y, 9, 4, 0, 0, 7);
+  ctx.fill();
+
+  const flying = !ball.owner && Math.hypot(ball.vx, ball.vy) > 18;
+  if (flying) {
+    history.forEach((h, i) => {
+      const t = i / history.length;
+      if (ball.heat >= FUSE_MAX) flame(ctx, h.x, h.y + Math.sin(i * 2.3 + match.time * 30) * 4, 8 + t * 26, t);
+      else { ctx.fillStyle = `rgba(255,255,255,${t * 0.45})`; ctx.beginPath(); ctx.arc(h.x, h.y, 2 + t * 5, 0, 7); ctx.fill(); }
+    });
+  }
+  if (chain > 0) flame(ctx, at.x, at.y, 12 + chain * 8 + Math.sin(match.time * 20) * 2, 0.35 + chain * 0.2);
+
+  const r = 10 * at.s + (ball.heat >= FUSE_MAX ? 3 : 0);
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = '#111';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(at.x, at.y, r, 0, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = chain >= FUSE_MAX ? '#e8420c' : '#1a1a22';
+  for (let i = 0; i < 3; i++) {
+    const a = ball.spin + i * 2.09;
+    ctx.beginPath();
+    ctx.arc(at.x + Math.cos(a) * r * 0.55, at.y + Math.sin(a) * r * 0.55, r * 0.22, 0, 7);
+    ctx.fill();
+  }
+  return TEAMS;
+}
+
+export function drawShotMeter(ctx, match, charge) {
+  if (charge <= 0 || !match.ball.owner) return;
+  const p = project(match.ball.owner.x, match.ball.owner.y);
+  const x = p.x - 44, y = p.y + 20;
+  ctx.fillStyle = 'rgba(12,8,24,0.85)';
+  ctx.fillRect(x - 3, y - 3, 94, 18);
+  ctx.fillStyle = charge > 0.93 ? '#ff4d4d' : '#ffb13d';
+  ctx.fillRect(x, y, 88 * charge, 12);
+}

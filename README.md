@@ -1,0 +1,33 @@
+# fuse-football
+
+[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/truongdx-hd/fuse-football/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/truongdx-hd/fuse-football/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+
+**Fuse Football** is five-a-side soccer under harbour lights. String three passes together without losing the ball and the fuse lights: your next shot flies faster, burns, and keepers struggle to hold it. Two halves, a clock, a scoreboard, corners, goal kicks, kick-ins, saves, posts and a full-time card.
+
+![A lit fuse shot](screenshots/1-fuse-shot.jpg)
+
+![Building the move](screenshots/3-build-up.jpg)
+
+| Input | Action |
+| --- | --- |
+| WASD or arrows | run |
+| Shift | sprint (drains stamina) |
+| Left click | pass to the team-mate nearest the pointer |
+| Right click | lob that pass over a defender |
+| Hold Space, release | shoot at the pointer; longer is harder and higher |
+| E (hold) | call a second player to press |
+| F or click without the ball | tackle |
+| Q | switch player |
+| P / M | pause / mute |
+
+Everything is drawn on one canvas and every sound is synthesised; no assets and no network.
+
+- `game/src/` rules (`match.js`), ball skills and the fuse (`actions.js`), movement and saves (`physics.js`), computer players (`ai.js`), input and audio
+- `game/src/render/` camera, stadium and crowd, pitch and goals, players, ball and passing trail, scoreboard
+- `node tools/balance.mjs` plays computer matches and prints goals and passing figures; `node tools/shoot.mjs` takes the screenshots from the running game
+
+```sh
+python3 -m http.server 8080 -d game
+```
