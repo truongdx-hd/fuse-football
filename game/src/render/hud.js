@@ -79,9 +79,9 @@ export function drawMoveCard(ctx, match) {
   if (!move || match.phase !== 'play' || match.time - move.at > 1.4) return;
   panel(ctx, 278, 640, 724, 118, 'rgba(14,8,28,0.94)');
   panel(ctx, 278, 640, 724, 6, TEAMS[move.side].shirt, 3);
-  text(ctx, move.names.join('  ▸  '), 640, 668, 28, '#ffe66b');
-  text(ctx, `POWER ${move.power}  (+${move.boost} FUSE)    ·    KEEPER ${move.delay}s LATE`, 640, 705, 24, '#fff');
-  text(ctx, '8-CLUB CUP · 3 FORMATIONS · 3 LEVELS · FOULS, CARDS, PENALTIES', 640, 739, 18, '#ffb13d');
+  text(ctx, move.names.join('  ▸  '), 640, 670, 34, '#ffe66b');
+  text(ctx, `POWER +${move.boost}  ·  KEEPER ${move.delay}s LATE`, 640, 710, 32, '#fff');
+  text(ctx, '8-CLUB CUP · FOULS · CARDS · PENALTIES · CORNERS', 640, 743, 22, '#ffb13d');
 }
 
 export function drawBanner(ctx, match) {

@@ -150,7 +150,7 @@ export function drawBall(ctx, match) {
 
   ctx.fillStyle = 'rgba(0,20,8,0.45)';
   ctx.beginPath();
-  ctx.ellipse(ground.x, ground.y, 9, 4, 0, 0, 7);
+  ctx.ellipse(ground.x, ground.y, 12, 5, 0, 0, 7);
   ctx.fill();
 
   drawFlightHeight(ctx, ball, ground, at);
@@ -164,7 +164,7 @@ export function drawBall(ctx, match) {
   }
   if (chain > 0) flame(ctx, at.x, at.y, 12 + chain * 8 + Math.sin(match.time * 20) * 2, 0.35 + chain * 0.2);
 
-  const r = 10 * at.s + (ball.heat >= FUSE_MAX ? 3 : 0);
+  const r = 13.5 * at.s + (ball.heat >= FUSE_MAX ? 3 : 0);
   ctx.fillStyle = '#fff';
   ctx.strokeStyle = '#111';
   ctx.lineWidth = 1.8;

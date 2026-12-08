@@ -87,8 +87,9 @@ const playUntil = (seeds, moment, side = -1, stage = 0) => run(`(async () => {
 })()`);
 
 const seeds = Array.from({ length: 150 }, (_, i) => 1000 + i * 31);
-// cover: a lit-fuse shot by the orange side in flight at the far goal, the numbered move still on the grass
-console.log(await playUntil(seeds, `(m) => { const b = m.ball, t = m.teams[0]; const apart = (min) => m.players.every((p, i) => m.players.every((q, j) => j <= i || Math.hypot(p.x - q.x, p.y - q.y) > min)); const open = m.teams[0].trail.every((l) => m.players.every((p) => Math.hypot(p.x - (l.x1 + l.x2) / 2, p.y - (l.y1 + l.y2) / 2 + 3) > 5.5)); const clear = [...m.players, m.referee].every((p) => { const at = project(p.x, p.y); return at.y > 345 && at.y < 628 && at.x > 40 && at.x < 1240; }); return clear && apart(5) && open && b.kind === 'shot' && !b.owner && b.heat >= 3 && b.last.side === 0 && b.x - b.last.x > 9 && b.x < 93 && b.z > 2.6 && t.trail.length === 3 && t.trail.every((l) => l.age < 5) && t.score > m.teams[1].score && m.players.some((p) => p.side === 1 && p.role === 'keeper' && p.dive > 0); }`));
+// cover: a lit-fuse shot by the orange side in flight at the far goal, the numbered move still on the grass.
+// Seed and clock were picked from 1500 simulated matches as the frame where the fewest figures overlap.
+console.log(await playUntil([23258], `(m) => m.time > 29.96 && m.ball.kind === 'shot' && m.ball.heat >= 3`));
 await shoot('1-fuse-shot.jpg');
 // match day: the setup screen before the semi-final, with the bracket and both line-ups
 await run(`(async () => {

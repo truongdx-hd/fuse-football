@@ -72,6 +72,9 @@ function sendOff(match, player) {
   if (match.active === player) match.active = pickActive(match);
 }
 
+// Rebound spots as [distance from the goal line, y], spaced so that no figure stands in front of another.
+const WAITING = [[24, 15], [24, 45], [33, 30], [36, 10], [36, 54], [45, 18], [45, 43], [55, 30]];
+
 // Ball on the spot, everyone else outside the area until it is struck.
 export function awardPenalty(match, side) {
   const goalX = side === 0 ? 100 : 0;
@@ -85,12 +88,14 @@ export function awardPenalty(match, side) {
     p.vy = 0;
     if (p.role === 'keeper' && p.side !== side) { p.x = goalX + into * 2.2; p.y = 30; }
     else if (p.role !== 'keeper') {
-      // fanned out along the edge of the area, ready for a rebound
-      p.x = goalX + into * (20 + (queue % 3) * 7);
-      p.y = 7 + ((queue * 3) % 8) * 6.5;
-      queue++;
+      const [out, y] = WAITING[queue++ % WAITING.length];
+      p.x = goalX + into * out;
+      p.y = y;
     }
   }
+  // the referee waits beside the spot, in clear view with the card
+  match.referee.x = goalX + into * 15;
+  match.referee.y = 14;
   match.penalty = taker;
   match.active = pickActive(match);
   match.wait = 1.8;

@@ -2,6 +2,9 @@
 import { TEAMS } from '../config.js';
 import { project } from './camera.js';
 
+// Figures are drawn large, so shirts and numbers still read on a thumbnail.
+const FIGURE = 1.9;
+
 function limb(ctx, x1, y1, x2, y2, width, colour) {
   ctx.strokeStyle = colour;
   ctx.lineWidth = width;
@@ -22,7 +25,7 @@ function drawStaminaBar(ctx, p, x, y, k) {
 // The man in yellow-and-black, holding the card up when he books someone.
 export function drawReferee(ctx, ref) {
   const { x, y, s } = project(ref.x, ref.y);
-  const k = s * 1.45;
+  const k = s * FIGURE;
   const swing = Math.hypot(ref.vx, ref.vy) > 2 ? Math.sin(ref.stride * 1.9) : 0;
   ctx.lineCap = 'round';
   limb(ctx, x - 4 * k, y - 17 * k, x + (-5 + swing * 8) * k, y, 5.5 * k, '#15151c');
@@ -51,7 +54,7 @@ export function drawReferee(ctx, ref) {
 
 export function drawPlayer(ctx, match, p) {
   const spot = project(p.x, p.y);
-  const k = spot.s * 1.45;
+  const k = spot.s * FIGURE;
   const { x, y } = spot;
   const kit = TEAMS[p.side];
   const shirt = p.role === 'keeper' ? kit.keeper : kit.shirt;
@@ -122,13 +125,13 @@ export function drawPlayer(ctx, match, p) {
     ctx.fillRect(x + 13 * k, y - 58 * k, 7 * k, 11 * k);
   }
   if (match.active === p || match.ball.owner === p) {
-    ctx.font = '800 14px system-ui, sans-serif';
+    ctx.font = '800 18px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const w = ctx.measureText(p.name).width + 14;
     ctx.fillStyle = 'rgba(12,8,24,0.82)';
-    ctx.fillRect(x - w / 2, y - 77 * k, w, 18);
+    ctx.fillRect(x - w / 2, y - 71 * k, w, 22);
     ctx.fillStyle = match.active === p ? '#fff36b' : '#fff';
-    ctx.fillText(p.name, x, y - 77 * k + 9.5);
+    ctx.fillText(p.name, x, y - 71 * k + 11.5);
   }
 }
