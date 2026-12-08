@@ -1,6 +1,8 @@
-// Runs the loop: title (a live computer match behind it), play, pause, full time, rematch.
+// Runs the loop: match setup (a live computer match behind it), play, pause, full time, next tie.
 import { SCREEN } from './config.js';
 import { createMatch } from './match.js';
+import { createCup, opponentOf, settleRound, ROUNDS, CLUBS, LEVELS } from './cup.js';
+import { buttons } from './render/menus.js';
 import { stepMatch, STEP } from './simulate.js';
 import { drawScene } from './render/scene.js';
 import { createInput, readPlayerWish, aimedMate } from './input.js';
@@ -12,19 +14,43 @@ canvas.width = SCREEN.width;
 canvas.height = SCREEN.height;
 const input = createInput(canvas);
 
-const game = { screen: 'title', paused: false, seed: 11, match: createMatch(11, -1), frozen: false };
+const setup = { cup: true, level: 1, shape: 'diamond', length: 90 };
+const game = { screen: 'title', paused: false, seed: 11, match: createMatch(11, -1), cup: createCup(11), settled: false, frozen: false };
 
 function kickOffMatch() {
   game.seed += 97;
-  game.match = createMatch(game.seed, 0);
+  if (setup.cup && (game.cup.champion || game.cup.out)) game.cup = createCup(game.seed);
+  const rival = setup.cup ? opponentOf(game.cup) : CLUBS[0];
+  game.match = createMatch(game.seed, 0, {
+    rival,
+    shapes: [setup.shape, rival.formation],
+    level: LEVELS[setup.level],
+    halfSeconds: setup.length,
+    knockout: setup.cup,
+    title: setup.cup ? `CUP ${ROUNDS[game.cup.stage]}` : 'FRIENDLY',
+  });
+  game.settled = false;
   game.screen = 'play';
   startAudio();
 }
 
+function pressButton() {
+  const hit = buttons.find((b) => input.pointer.x >= b.x && input.pointer.x <= b.x + b.w && input.pointer.y >= b.y && input.pointer.y <= b.y + b.h);
+  if (!hit) return;
+  if (hit.id === 'start') kickOffMatch();
+  else setup[hit.id] = hit.value;
+}
+
 function handleMenuKeys() {
-  const confirm = input.taps.includes('Enter') || (game.screen === 'title' && input.clicks.length);
-  if (game.screen === 'title' && confirm) { kickOffMatch(); input.clicks.length = 0; }
-  else if (game.match.phase === 'fulltime' && input.taps.includes('Enter')) kickOffMatch();
+  if (game.screen === 'title') {
+    if (input.taps.includes('Enter')) kickOffMatch();
+    else if (input.clicks.length) pressButton();
+    input.clicks.length = 0;
+  } else if (game.match.phase === 'fulltime') {
+    const [mine, theirs] = game.match.teams;
+    if (setup.cup && !game.settled) { settleRound(game.cup, mine.score, theirs.score); game.settled = true; }
+    if (input.taps.includes('Enter')) kickOffMatch();
+  }
   if (input.taps.includes('KeyP')) game.paused = !game.paused;
   if (input.taps.includes('KeyM')) toggleMute();
 }
@@ -43,7 +69,7 @@ function tick() {
 
 function render() {
   const aim = game.screen === 'play' ? aimedMate(game.match, input) : null;
-  drawScene(ctx, game.match, { screen: game.screen, aim, charge: input.charge });
+  drawScene(ctx, game.match, { screen: game.screen, aim, charge: input.charge, setup, cup: setup.cup ? game.cup : null });
 }
 
 let previous = performance.now();

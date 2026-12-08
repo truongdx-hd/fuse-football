@@ -14,14 +14,13 @@ export const TEAMS = [
   { name: 'TIDE', long: 'Tide Athletic', shirt: '#19c3d6', trim: '#f4fbff', shorts: '#0b3550', keeper: '#8ee05a', dir: -1 },
 ];
 
-// Home spots as fractions of the pitch for a team attacking to the right.
-export const FORMATION = [
-  { role: 'keeper', x: 0.03, y: 0.5, number: 1 },
-  { role: 'back', x: 0.22, y: 0.5, number: 4 },
-  { role: 'wing', x: 0.42, y: 0.17, number: 7 },
-  { role: 'wing', x: 0.42, y: 0.83, number: 11 },
-  { role: 'striker', x: 0.62, y: 0.5, number: 9 },
-];
+// Home spots as fractions of the pitch for a team attacking to the right, one list per shape.
+const spot = (role, x, y, number) => ({ role, x, y, number });
+export const FORMATIONS = {
+  diamond: [spot('keeper', 0.03, 0.5, 1), spot('back', 0.22, 0.5, 4), spot('wing', 0.42, 0.17, 7), spot('wing', 0.42, 0.83, 11), spot('striker', 0.62, 0.5, 9)],
+  wall: [spot('keeper', 0.03, 0.5, 1), spot('back', 0.2, 0.28, 4), spot('back', 0.2, 0.72, 7), spot('wing', 0.43, 0.5, 11), spot('striker', 0.66, 0.5, 9)],
+  spear: [spot('keeper', 0.03, 0.5, 1), spot('back', 0.22, 0.5, 4), spot('wing', 0.42, 0.5, 7), spot('striker', 0.62, 0.25, 11), spot('striker', 0.62, 0.75, 9)],
+};
 
 export const NAMES = [
   ['Okoro', 'Brandt', 'Salas', 'Ivey', 'Marquez'],

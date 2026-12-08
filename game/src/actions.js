@@ -61,12 +61,24 @@ export function shoot(match, player, aimY, charge) {
   const v = unit(goalX - player.x, y - player.y);
   player.faceX = v.x;
   player.faceY = v.y;
+  if (match.penalty === player) guessPenalty(match, player, y);
   release(match, player, v.x * speed, v.y * speed, vz, 'shot');
   match.ball.heat = fuse;
   team.chain = 0;
   team.shots++;
   if (y > GOAL.top && y < GOAL.bottom && height < GOAL.height) team.onTarget++;
   if (fuse >= FUSE_MAX) { announce(match, 'FUSE SHOT!', player.name, player.side, 1.1); match.events.push('fuse'); match.shake = 0.5; }
+}
+
+// From the spot the keeper cannot wait: he commits to a side and is sometimes right.
+function guessPenalty(match, taker, y) {
+  const keeper = match.players.find((p) => p.side !== taker.side && p.role === 'keeper');
+  const right = match.random() < 0.3;
+  const side = (y >= 30 ? 1 : -1) * (right ? 1 : -1);
+  keeper.dive = 0.55;
+  keeper.diveY = side;
+  keeper.y += side * 3.5;
+  keeper.react = -0.4;
 }
 
 export function lunge(match, player) {

@@ -49,14 +49,19 @@ const shoot = async (name) => {
 };
 
 // Step a computer-played match (the first player marked as yours) until `moment` is true, then draw.
-const playUntil = (seeds, moment, side = -1) => run(`(async () => {
+const playUntil = (seeds, moment, side = -1, stage = 0) => run(`(async () => {
+  const { createCup, settleRound, opponentOf, ROUNDS } = await import('./src/cup.js');
   const { createMatch } = await import('./src/match.js');
   const { project } = await import('./src/render/camera.js');
   const { rankPasses } = await import('./src/ai.js');
   const f = window.__fuse, g = f.game;
   g.frozen = true;
   for (const seed of ${JSON.stringify(seeds)}) {
-    const m = createMatch(seed, ${side});
+    const cup = createCup(7);
+    for (let r = 0; r < ${stage}; r++) settleRound(cup, 3, 1);
+    g.cup = cup;
+    g.settled = false;
+    const m = createMatch(seed, ${side}, { knockout: true, rival: opponentOf(cup), title: 'CUP ' + ROUNDS[cup.stage] });
     g.match = m;
     for (let i = 0; i < 60 * 420; i++) {
       g.screen = 'watch';
@@ -70,6 +75,7 @@ const playUntil = (seeds, moment, side = -1) => run(`(async () => {
           f.input.pointer = { x: p.x, y: p.y };
           g.screen = 'play';
         }
+        if (m.phase === 'fulltime') f.tick(); // let the cup record the result
         f.render(); return seed + ':' + i;
       }
       // the ball's comet tail is built from drawn frames, so draw only while a shot flies
@@ -86,10 +92,10 @@ console.log(await playUntil(seeds, `(m) => { const b = m.ball, t = m.teams[0]; c
 await shoot('1-fuse-shot.jpg');
 console.log(await playUntil(seeds.slice(3), `(m) => m.phase === 'goal' && m.wait < 2.3 && m.teams[0].score >= 2 && m.ball.x > 50`));
 await shoot('2-goal.jpg');
-// the press: the orange side hunts the ball with two chasers while the rival tries to string a move
-console.log(await playUntil(seeds.slice(11), `(m) => { const o = m.ball.owner; if (!(m.phase === 'play' && o && o.side === 1 && o.role !== 'keeper' && m.teams[0].press && m.teams[1].chain >= 1 && o.x > 25 && o.x < 75 && o.y > 12 && o.y < 44 && m.clock > 25)) return false; const d = m.players.filter((p) => p.side === 0 && p.role !== 'keeper').map((p) => Math.hypot(p.x - o.x, p.y - o.y)).sort((a, b) => a - b); return m.players.every((p, i) => m.players.every((q, j) => j <= i || Math.hypot(p.x - q.x, p.y - q.y) > 6)) && d[0] > 9 && d[1] < 24 && m.players.some((p) => p.side === 0 && p.stamina < 0.6); }`));
-await shoot('3-press.jpg');
-console.log(await playUntil(seeds.slice(7), `(m) => m.phase === 'fulltime' && m.teams[0].score > m.teams[1].score && m.teams[1].score >= 1`));
+// discipline: the referee holds up a card and the penalty is on the spot
+console.log(await playUntil([...seeds, ...seeds.map((n) => n + 5000), ...seeds.map((n) => n + 9000)], `(m) => m.phase === 'restart' && m.wait < 1.2 && m.penalty && m.penalty.side === 0 && !!m.referee.card`));
+await shoot('3-penalty.jpg');
+console.log(await playUntil(seeds.slice(7), `(m) => m.phase === 'fulltime' && m.teams[0].score > m.teams[1].score && m.teams[1].score >= 2 && m.teams[0].yellows + m.teams[1].yellows > 1`, -1, 1));
 await shoot('4-full-time.jpg');
 
 console.log(errors.slice(0, 3));

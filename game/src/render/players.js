@@ -19,6 +19,36 @@ function drawStaminaBar(ctx, p, x, y, k) {
   ctx.fillRect(x - w / 2, y + 6 * k + 1, w * p.stamina, 7);
 }
 
+// The man in yellow-and-black, holding the card up when he books someone.
+export function drawReferee(ctx, ref) {
+  const { x, y, s } = project(ref.x, ref.y);
+  const k = s * 1.45;
+  const swing = Math.hypot(ref.vx, ref.vy) > 2 ? Math.sin(ref.stride * 1.9) : 0;
+  ctx.lineCap = 'round';
+  limb(ctx, x - 4 * k, y - 17 * k, x + (-5 + swing * 8) * k, y, 5.5 * k, '#15151c');
+  limb(ctx, x + 4 * k, y - 17 * k, x + (5 - swing * 8) * k, y, 5.5 * k, '#15151c');
+  limb(ctx, x - 9 * k, y - 34 * k, x - 15 * k, y - 22 * k, 5 * k, '#e8ff3a');
+  limb(ctx, x + 9 * k, y - 34 * k, x + 17 * k, y - (ref.card ? 58 : 22) * k, 5 * k, '#e8ff3a');
+  ctx.fillStyle = '#e8ff3a';
+  ctx.fillRect(x - 11 * k, y - 39 * k, 22 * k, 21 * k);
+  ctx.fillStyle = '#15151c';
+  ctx.fillRect(x - 3 * k, y - 39 * k, 6 * k, 21 * k);
+  ctx.fillStyle = '#c98d62';
+  ctx.beginPath();
+  ctx.arc(x, y - 47 * k, 8 * k, 0, 7);
+  ctx.fill();
+  ctx.lineCap = 'butt';
+  if (ref.card) {
+    ctx.fillStyle = ref.card === 'red' ? '#ff2434' : '#ffe11f';
+    ctx.strokeStyle = '#15151c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x + 12 * k, y - 82 * k, 15 * k, 23 * k, 3);
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+
 export function drawPlayer(ctx, match, p) {
   const spot = project(p.x, p.y);
   const k = spot.s * 1.45;
@@ -87,6 +117,10 @@ export function drawPlayer(ctx, match, p) {
   ctx.lineCap = 'butt';
 
   drawStaminaBar(ctx, p, x, y, k);
+  if (p.yellows) {
+    ctx.fillStyle = '#ffe11f';
+    ctx.fillRect(x + 13 * k, y - 58 * k, 7 * k, 11 * k);
+  }
   if (match.active === p || match.ball.owner === p) {
     ctx.font = '800 14px system-ui, sans-serif';
     ctx.textAlign = 'center';

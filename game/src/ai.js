@@ -113,11 +113,11 @@ function keepGoal(match, p, dt) {
     p.react += dt;
     // the keeper facing you is a shade slower than your own, so a well-placed shot pays
     const facingYou = match.humanSide >= 0 && p.side !== match.humanSide;
-    if (p.react > (facingYou ? 0.14 : 0.07) + ball.heat * 0.056) {
+    if (p.react > (facingYou ? match.level.react : 0.07) + ball.heat * 0.056) {
       const t = Math.max(0, (lineX - ball.x) / ball.vx);
       const y = clamp(ball.y + ball.vy * t, GOAL.top - 1, GOAL.bottom + 1);
       if (Math.abs(y - p.y) > 1.2 && p.dive <= 0) { p.dive = 0.55; p.diveY = Math.sign(y - p.y); }
-      const pace = facingYou ? 18 : 25;
+      const pace = facingYou ? match.level.dive : 25;
       p.y += clamp(y - p.y, -dt * pace, dt * pace);
     }
     p.x += clamp(lineX - p.x, -dt * 10, dt * 10);
@@ -135,7 +135,8 @@ function callPress(match, side) {
   const carrier = match.ball.owner;
   const team = match.teams[side];
   if (!carrier || carrier.side === side) { team.press = false; return; }
-  const high = (carrier.x - 50) * TEAMS[side].dir > 8;
+  const eager = side === 1 && TEAMS[1].habit === 'high press' ? -10 : 8;
+  const high = (carrier.x - 50) * TEAMS[side].dir > eager;
   const chasing = team.score < match.teams[1 - side].score;
   const legs = match.players.filter((p) => p.side === side && p.role !== 'keeper').reduce((sum, p) => sum + p.stamina, 0) / 4;
   team.press = (high || chasing) && legs > 0.45;

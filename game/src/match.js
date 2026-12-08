@@ -1,14 +1,25 @@
 // Match state and the laws: kick-off, goals, restarts, halves and full time.
-import { PITCH, GOAL, HALF_SECONDS, FORMATION, NAMES, TEAMS } from './config.js';
+import { PITCH, GOAL, HALF_SECONDS, FORMATIONS, NAMES, TEAMS } from './config.js';
 import { createRandom, clamp, dist } from './math.js';
+import { LEVELS } from './cup.js';
+import { createReferee } from './referee.js';
 
-export function createMatch(seed = 1, humanSide = 0) {
+export function createMatch(seed = 1, humanSide = 0, options = {}) {
+  const { shapes = ['diamond', 'diamond'], level = LEVELS[1], halfSeconds = HALF_SECONDS, knockout = false, title = 'FRIENDLY' } = options;
+  if (options.rival) Object.assign(TEAMS[1], options.rival, { dir: -1 });
   const match = {
+    level,
+    halfSeconds,
+    knockout,
+    title,
+    referee: createReferee(),
+    sentOff: [],
+    penalty: null,
     random: createRandom(seed),
     humanSide,
     players: [],
     ball: { x: 50, y: 30, z: 0, vx: 0, vy: 0, vz: 0, owner: null, last: null, heat: 0, kind: 'loose', spin: 0 },
-    teams: TEAMS.map((kit) => ({ kit, score: 0, chain: 0, bestChain: 0, shots: 0, onTarget: 0, passes: 0, held: 0, press: false, trail: [] })),
+    teams: TEAMS.map((kit) => ({ kit, score: 0, fouls: 0, yellows: 0, reds: 0, corners: 0, chain: 0, bestChain: 0, shots: 0, onTarget: 0, passes: 0, held: 0, press: false, trail: [] })),
     phase: 'kickoff',
     wait: 1.4,
     half: 1,
@@ -21,11 +32,11 @@ export function createMatch(seed = 1, humanSide = 0) {
     shake: 0,
   };
   for (let side = 0; side < 2; side++) {
-    FORMATION.forEach((spot, i) => {
+    FORMATIONS[shapes[side]].forEach((spot, i) => {
       match.players.push({
         side, role: spot.role, number: spot.number, name: NAMES[side][i], spot,
         x: 0, y: 0, vx: 0, vy: 0, faceX: TEAMS[side].dir, faceY: 0,
-        stamina: 1, stun: 0, cooldown: 0, lunge: 0, hold: 0, stride: 0, dive: 0, diveY: 0, react: 0,
+        stamina: 1, stun: 0, cooldown: 0, lunge: 0, hold: 0, stride: 0, dive: 0, diveY: 0, react: 0, yellows: 0,
       });
     });
   }
@@ -46,7 +57,9 @@ export function lineUp(match, side) {
     const own = TEAMS[p.side].dir > 0 ? Math.min(home.x, 46) : Math.max(home.x, 54);
     Object.assign(p, { x: own, y: home.y, vx: 0, vy: 0, stun: 0, lunge: 0, cooldown: 0, hold: 0, dive: 0 });
   }
-  const taker = match.players.find((p) => p.side === side && p.role === 'striker');
+  match.penalty = null;
+  const taker = match.players.filter((p) => p.side === side && p.role !== 'keeper')
+    .sort((a, b) => b.spot.x - a.spot.x)[0];
   taker.x = 50 - TEAMS[side].dir * 1.2;
   taker.y = 30;
   giveBall(match, taker);
@@ -82,11 +95,12 @@ export function announce(match, text, sub, side, life = 2) {
 }
 
 export function minuteOf(match) {
+  if (match.half === 3) return 90 + Math.floor((match.clock / match.halfSeconds) * 45);
   const base = match.half === 1 ? 0 : 45;
-  return Math.min(base + 45, Math.floor(base + (match.clock / HALF_SECONDS) * 45));
+  return Math.min(base + 45, Math.floor(base + (match.clock / match.halfSeconds) * 45));
 }
 
-function restartFor(match, side, x, y, label) {
+export function restartFor(match, side, x, y, label) {
   const taker = match.players
     .filter((p) => p.side === side && (label === 'GOAL KICK' ? p.role === 'keeper' : p.role !== 'keeper'))
     .sort((a, b) => dist(a, { x, y }) - dist(b, { x, y }))[0];
@@ -96,6 +110,8 @@ function restartFor(match, side, x, y, label) {
   taker.faceY = 0;
   giveBall(match, taker);
   resetChains(match);
+  match.penalty = null;
+  if (label === 'CORNER') match.teams[side].corners++;
   for (const p of match.players) {
     if (p.side !== side && dist(p, taker) < 8) p.x = clamp(p.x + (p.x < 50 ? 8 : -8), 2, 98);
   }
@@ -142,7 +158,7 @@ export function judgeBallOut(match, before) {
 
 export function advanceClock(match, dt) {
   match.clock += dt;
-  if (match.clock < HALF_SECONDS) return;
+  if (match.half === 3 || match.clock < match.halfSeconds) return; // golden goal runs until someone scores
   match.events.push('longwhistle');
   if (match.half === 1) {
     match.half = 2;
@@ -152,8 +168,15 @@ export function advanceClock(match, dt) {
     match.phase = 'kickoff';
     match.wait = 2.5;
     announce(match, 'HALF TIME', `${match.teams[0].score} – ${match.teams[1].score}`, 0, 2.4);
+  } else if (match.knockout && match.teams[0].score === match.teams[1].score) {
+    match.half = 3;
+    match.clock = 0;
+    lineUp(match, 0);
+    match.phase = 'kickoff';
+    match.wait = 2.5;
+    announce(match, 'GOLDEN GOAL', 'Next goal wins the tie', 0, 2.4);
   } else {
-    match.clock = HALF_SECONDS;
+    match.clock = match.halfSeconds;
     match.phase = 'fulltime';
   }
 }

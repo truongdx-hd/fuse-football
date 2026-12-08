@@ -3,6 +3,7 @@ import { PITCH, GOAL, GRAVITY, ROLL_DRAG, RUN_SPEED, SPRINT_SPEED, TEAMS } from 
 import { clamp, dist, unit } from './math.js';
 import { judgeBallOut, announce } from './match.js';
 import { control } from './actions.js';
+import { isFoul, whistleFoul } from './referee.js';
 
 export function movePlayer(match, p, wish, dt) {
   p.stun = Math.max(0, p.stun - dt);
@@ -15,7 +16,7 @@ export function movePlayer(match, p, wish, dt) {
     const d = unit(wish.x, wish.y);
     let speed = (sprinting ? SPRINT_SPEED : RUN_SPEED) * (0.72 + 0.28 * p.stamina);
     if (match.ball.owner === p) speed *= 0.86;
-    if (p.side !== match.humanSide && match.humanSide >= 0) speed *= 0.93;
+    if (p.side !== match.humanSide && match.humanSide >= 0) speed *= match.level.pace;
     vx = d.x * speed;
     vy = d.y * speed;
     p.faceX = d.x;
@@ -39,13 +40,15 @@ export function movePlayer(match, p, wish, dt) {
 function tryTackle(match, dt) {
   const ball = match.ball;
   const carrier = ball.owner;
-  if (!carrier || carrier.role === 'keeper') return;
+  if (!carrier || carrier.role === 'keeper' || match.penalty) return;
   for (const p of match.players) {
     if (p.side === carrier.side || p.stun > 0 || p.role === 'keeper') continue;
     const gap = dist(p, ball);
     const lunging = p.lunge > 0 && gap < 2.6;
     const nibble = gap < 1.5 && match.random() < dt * 1.7;
     if (lunging || nibble) {
+      const foul = lunging && isFoul(match, p, carrier);
+      if (foul) { whistleFoul(match, p, carrier, foul); return; }
       carrier.stun = lunging ? 0.7 : 0.4;
       p.lunge = 0;
       control(match, p);

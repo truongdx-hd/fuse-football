@@ -2,6 +2,7 @@
 import { thinkPlayers } from './ai.js';
 import { movePlayer, moveBall } from './physics.js';
 import { advanceClock, lineUp, pickActive, announce } from './match.js';
+import { moveReferee } from './referee.js';
 
 export const STEP = 1 / 60;
 
@@ -12,6 +13,7 @@ export function stepMatch(match, humanWish, dt = STEP) {
   match.cheer = match.cheer.map((c) => Math.max(0, c - dt));
   for (const team of match.teams) for (const leg of team.trail) leg.age += dt;
   if (match.phase === 'fulltime') return;
+  moveReferee(match, dt);
   if (match.phase === 'goal') {
     match.wait -= dt;
     const ball = match.ball;
@@ -19,6 +21,7 @@ export function stepMatch(match, humanWish, dt = STEP) {
     ball.x = Math.max(-3.4, Math.min(103.4, ball.x + ball.vx * dt));
     ball.vx *= 0.9;
     ball.z = Math.max(0, ball.z - 9 * dt);
+    if (match.wait <= 0 && match.half === 3) { match.phase = 'fulltime'; match.events.push('longwhistle'); return; }
     if (match.wait <= 0) {
       const conceding = ball.x < 50 ? 0 : 1;
       lineUp(match, conceding);
@@ -44,8 +47,11 @@ export function stepMatch(match, humanWish, dt = STEP) {
   const wishes = thinkPlayers(match, dt);
   for (const p of match.players) {
     const mine = humanWish && p === match.active;
-    movePlayer(match, p, mine ? humanWish : wishes.get(p), dt);
+    // during a penalty only the taker and the keepers may move
+    const held = match.penalty && p !== match.penalty && p.role !== 'keeper';
+    movePlayer(match, p, held ? null : mine ? humanWish : wishes.get(p), dt);
   }
   moveBall(match, dt);
+  if (match.penalty && match.ball.owner !== match.penalty) match.penalty = null;
   if (match.phase === 'play') advanceClock(match, dt);
 }
