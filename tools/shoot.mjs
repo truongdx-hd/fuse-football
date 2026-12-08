@@ -92,7 +92,7 @@ const seeds = Array.from({ length: 150 }, (_, i) => 1000 + i * 31);
 console.log(await playUntil([23258], `(m) => m.time > 29.96 && m.ball.kind === 'shot' && m.ball.heat >= 3`));
 await shoot('1-fuse-shot.jpg');
 // the goal: a lit-fuse goal for the orange side, camera pushed in, their stand on its feet
-console.log(await playUntil(seeds, `(m) => m.phase === 'goal' && m.wait < 2.1 && m.ball.x > 50 && m.banner.side === 0 && m.banner.sub.includes('FUSE')`));
+console.log(await playUntil(seeds.slice(0, 60), `(m) => m.phase === 'goal' && m.wait < 2.1 && m.wait > 1.2 && m.ball.x > 50 && m.banner.side === 0 && m.banner.sub.includes('FUSE') && [...m.players, m.referee].filter((p) => p.x > 55).every((p, i, near) => near.every((q, j) => i >= j || Math.hypot(p.x - q.x, (p.y - q.y) * 1.4) > 5.5))`));
 await shoot('2-goal.jpg');
 // the press: two orange chasers close on the ball carrier, nobody standing on top of anybody
 console.log(await playUntil([...seeds, ...seeds.map((n) => n + 5000)], `(m) => {
