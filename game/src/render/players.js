@@ -1,6 +1,7 @@
 // Chunky footballers in readable kits, with stamina under their boots.
 import { TEAMS } from '../config.js';
 import { project } from './camera.js';
+import { litShot } from './effects.js';
 
 // Figures are drawn large, so shirts and numbers still read on a thumbnail.
 const FIGURE = 1.9;
@@ -119,12 +120,13 @@ export function drawPlayer(ctx, match, p) {
   ctx.restore();
   ctx.lineCap = 'butt';
 
-  drawStaminaBar(ctx, p, x, y, k);
+  const replay = litShot(match); // the lit move gets a clean pitch: no bars or name tags
+  if (!replay) drawStaminaBar(ctx, p, x, y, k);
   if (p.yellows) {
     ctx.fillStyle = '#ffe11f';
     ctx.fillRect(x + 13 * k, y - 58 * k, 7 * k, 11 * k);
   }
-  if (match.active === p || match.ball.owner === p) {
+  if (!replay && (match.active === p || match.ball.owner === p)) {
     ctx.font = '800 18px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

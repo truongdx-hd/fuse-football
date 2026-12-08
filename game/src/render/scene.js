@@ -3,7 +3,7 @@ import { project } from './camera.js';
 import { drawStadium } from './stadium.js';
 import { drawPitch, drawGoal } from './pitch.js';
 import { drawPlayer, drawReferee } from './players.js';
-import { drawPassTrail, drawGuides, drawPress, drawBall, drawShotMeter } from './effects.js';
+import { drawPassTrail, drawLitMove, drawGuides, drawPress, drawBall, drawShotMeter } from './effects.js';
 import { drawScoreboard, drawStaminaBoards, drawControls, drawBanner, drawMoveCard } from './hud.js';
 import { drawTitle, drawFullTime } from './menus.js';
 
@@ -45,6 +45,7 @@ export function drawScene(ctx, match, view) {
   actors.push({ y: match.ball.y + 0.05, paint: () => drawBall(ctx, match) });
   actors.push({ y: match.referee.y, paint: () => drawReferee(ctx, match.referee) });
   actors.sort((a, b) => a.y - b.y).forEach((a) => a.paint());
+  drawLitMove(ctx, match);
   drawPress(ctx, match); // over the players, so the chase reads in a crowd
   drawShotMeter(ctx, match, view.charge);
   if (match.phase === 'goal') drawConfetti(ctx, match);

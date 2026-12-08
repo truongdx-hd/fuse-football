@@ -4,7 +4,70 @@ import { project } from './camera.js';
 
 const history = [];
 
+// A lit shot is in the air: the move that built it is replayed over the players.
+export function litShot(match) {
+  const ball = match.ball;
+  return match.phase === 'play' && !ball.owner && ball.heat >= FUSE_MAX && !!match.move;
+}
+
+export function drawLitMove(ctx, match) {
+  if (!litShot(match)) return;
+  const trail = match.teams[match.move.side].trail;
+  // each arrow ends where the next pass was struck, so the move reads as one unbroken chain
+  const legs = trail.map((leg, i) => {
+    const next = trail[i + 1];
+    return { a: project(leg.x1, leg.y1), b: next ? project(next.x1, next.y1) : project(leg.x2, leg.y2) };
+  });
+  const colour = match.move.side === 0 ? '#ffd23f' : '#c8fbff';
+  ctx.lineCap = 'round';
+  for (const { a, b } of legs) {
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    ctx.save();
+    ctx.translate(a.x, a.y);
+    ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+    const tip = Math.max(30, length - 14);
+    for (const [width, paint] of [[15, '#1b0e10'], [8, colour]]) {
+      ctx.strokeStyle = paint;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(14, 0);
+      ctx.lineTo(tip - 12, 0);
+      ctx.moveTo(tip - 20, -15);
+      ctx.lineTo(tip, 0);
+      ctx.lineTo(tip - 20, 15);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.lineCap = 'butt';
+  const placed = [];
+  legs.forEach(({ a, b }, index) => {
+    // a one-two runs back along its own line: slide the number along until it has room
+    let at = 0.5, x, y;
+    for (const t of [0.45, 0.3, 0.65, 0.18, 0.8]) {
+      at = t;
+      x = a.x + (b.x - a.x) * at;
+      y = a.y + (b.y - a.y) * at;
+      if (placed.every((p) => Math.hypot(p.x - x, p.y - y) > 52)) break;
+    }
+    placed.push({ x, y });
+    ctx.fillStyle = colour;
+    ctx.strokeStyle = '#1b0e10';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(x, y, 23, 0, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#1b0e10';
+    ctx.font = '900 32px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(index + 1, x, y + 2);
+  });
+}
+
 export function drawPassTrail(ctx, match) {
+  if (litShot(match)) return; // drawLitMove paints it on top instead
   match.teams.forEach((team, side) => {
     for (const [index, leg] of team.trail.entries()) {
       const fade = Math.max(0, 1 - leg.age / 7);

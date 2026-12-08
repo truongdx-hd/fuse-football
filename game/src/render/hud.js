@@ -107,11 +107,13 @@ export function drawBanner(ctx, match) {
     const card = b.text === 'YELLOW CARD' ? '#ffe11f' : b.text === 'RED CARD' ? '#ff2434' : null;
     const size = card || b.text === 'PENALTY!' ? 54 : b.text === 'FUSE SHOT!' ? 58 : 32;
     ctx.font = `900 ${size}px system-ui, sans-serif`;
-    const w = Math.max(260, ctx.measureText(b.text).width + 80);
+    let w = Math.max(260, ctx.measureText(b.text).width + 80);
+    ctx.font = '800 27px system-ui, sans-serif';
+    if (b.sub) w = Math.max(w, ctx.measureText(b.sub).width + 40);
     panel(ctx, -w / 2, -size, w, size * 2 + 6, 'rgba(14,8,28,0.88)');
     text(ctx, b.text, 0, b.sub ? -size * 0.25 : 0, size, card ?? TEAMS[b.side].shirt);
     if (card) panel(ctx, -w / 2 - 62, -size, 46, size * 2 + 6, card, 6);
-    if (b.sub) text(ctx, b.sub, 0, size * 0.62, 18, '#fff', 'center', 700);
+    if (b.sub) text(ctx, b.sub, 0, size * 0.66, size > 40 ? 27 : 20, '#fff', 'center', 800);
   }
   ctx.restore();
 }

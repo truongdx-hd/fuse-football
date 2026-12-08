@@ -78,7 +78,7 @@ export function shoot(match, player, aimY, charge) {
   team.chain = 0;
   team.shots++;
   if (y > GOAL.top && y < GOAL.bottom && height < GOAL.height) team.onTarget++;
-  if (fuse >= FUSE_MAX) { announce(match, 'FUSE SHOT!', player.name, player.side, 1.1); match.events.push('fuse'); match.shake = 0.5; }
+  if (fuse >= FUSE_MAX) { announce(match, 'FUSE SHOT!', `3 passes lit it · ${player.name} fires`, player.side, 1.1); match.events.push('fuse'); match.shake = 0.5; }
 }
 
 // From the spot the keeper cannot wait: he commits to a side and is sometimes right.
