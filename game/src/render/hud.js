@@ -45,6 +45,24 @@ export function drawScoreboard(ctx, match) {
   text(ctx, `${String(minuteOf(match)).padStart(2, '0')}'  ·  ${match.half === 1 ? '1ST' : '2ND'} HALF`, 640, 76, 19, '#ffe66b');
 }
 
+// Both squads' legs, side by side; the header turns red while that team is pressing.
+export function drawStaminaBoards(ctx, match) {
+  if (match.phase === 'goal' || match.phase === 'fulltime') return;
+  match.teams.forEach((team, side) => {
+    const x = side === 0 ? 8 : 1010;
+    const pressing = team.press && match.ball.owner && match.ball.owner.side !== side;
+    panel(ctx, x, 624, 262, 134, 'rgba(12,8,24,0.86)');
+    if (pressing) panel(ctx, x, 624, 262, 32, '#ff2e63');
+    text(ctx, pressing ? `${TEAMS[side].name} PRESSING!` : `${TEAMS[side].name} STAMINA`, x + 131, 641, 20, pressing ? '#fff' : TEAMS[side].shirt);
+    match.players.filter((p) => p.side === side && p.role !== 'keeper').forEach((p, i) => {
+      const y = 670 + i * 23;
+      text(ctx, `${p.number} ${p.name}`, x + 12, y, 16, '#fff', 'left', 800);
+      panel(ctx, x + 112, y - 8, 138, 16, '#3a2f50', 5);
+      panel(ctx, x + 112, y - 8, Math.max(6, 138 * p.stamina), 16, p.stamina > 0.55 ? '#8dff6a' : p.stamina > 0.28 ? '#ffd23f' : '#ff4d4d', 5);
+    });
+  });
+}
+
 export function drawControls(ctx) {
   panel(ctx, 0, 764, SCREEN.width, 36, 'rgba(10,7,20,0.92)', 0);
   const keys = [['WASD', 'run'], ['SHIFT', 'sprint'], ['CLICK', 'pass to pointer'], ['RIGHT CLICK', 'lob'], ['HOLD SPACE', 'shoot'], ['E', 'team press'], ['F', 'tackle'], ['Q', 'switch']];

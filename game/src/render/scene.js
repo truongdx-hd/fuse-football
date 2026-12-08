@@ -3,8 +3,8 @@ import { project } from './camera.js';
 import { drawStadium } from './stadium.js';
 import { drawPitch, drawGoal } from './pitch.js';
 import { drawPlayer } from './players.js';
-import { drawPassTrail, drawGuides, drawBall, drawShotMeter } from './effects.js';
-import { drawScoreboard, drawControls, drawBanner, drawTitle, drawFullTime } from './hud.js';
+import { drawPassTrail, drawGuides, drawPress, drawBall, drawShotMeter } from './effects.js';
+import { drawScoreboard, drawStaminaBoards, drawControls, drawBanner, drawTitle, drawFullTime } from './hud.js';
 
 // After a goal the camera dives into the scoring end, then pulls back for the restart.
 function goalCamera(ctx, match) {
@@ -32,11 +32,13 @@ export function drawScene(ctx, match, view) {
   const actors = match.players.map((p) => ({ y: p.y, paint: () => drawPlayer(ctx, match, p) }));
   actors.push({ y: match.ball.y + 0.05, paint: () => drawBall(ctx, match) });
   actors.sort((a, b) => a.y - b.y).forEach((a) => a.paint());
+  drawPress(ctx, match); // over the players, so the chase reads in a crowd
   drawShotMeter(ctx, match, view.charge);
   if (match.phase === 'goal') drawConfetti(ctx, match);
   ctx.restore();
   drawScoreboard(ctx, match);
   drawControls(ctx);
+  drawStaminaBoards(ctx, match);
   drawBanner(ctx, match);
   if (view.screen === 'title') drawTitle(ctx);
   if (match.phase === 'fulltime') drawFullTime(ctx, match);

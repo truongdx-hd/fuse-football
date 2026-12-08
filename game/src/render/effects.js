@@ -1,5 +1,5 @@
 // The ball, its fire, the numbered passing move on the grass, and aiming guides.
-import { FUSE_MAX, TEAMS } from '../config.js';
+import { FUSE_MAX } from '../config.js';
 import { project } from './camera.js';
 
 const history = [];
@@ -66,14 +66,65 @@ export function drawGuides(ctx, match, aim) {
       ctx.fillText(call, x, y + 21);
     }
   }
-  if (match.humanSide >= 0 && match.teams[match.humanSide].press && carrier && carrier.side !== match.humanSide) {
-    const c = project(carrier.x, carrier.y);
-    ctx.strokeStyle = '#ff5c7a';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.ellipse(c.x, c.y, 34 + Math.sin(match.time * 12) * 4, 15, 0, 0, 7);
-    ctx.stroke();
-  }
+}
+
+// A called press: two arrows from the nearest chasers close in on the man with the ball.
+export function drawPress(ctx, match) {
+  const carrier = match.ball.owner;
+  if (!carrier || match.phase !== 'play') return;
+  const side = 1 - carrier.side;
+  if (!match.teams[side].press) return;
+  const c = project(carrier.x, carrier.y);
+  const chasers = match.players
+    .filter((p) => p.side === side && p.role !== 'keeper')
+    .sort((a, b) => Math.hypot(a.x - carrier.x, a.y - carrier.y) - Math.hypot(b.x - carrier.x, b.y - carrier.y))
+    .slice(0, 2);
+  for (const p of chasers) drawChaseArrow(ctx, project(p.x, p.y), c);
+  ctx.strokeStyle = '#ff2e63';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.ellipse(c.x, c.y, 40 + Math.sin(match.time * 12) * 4, 18, 0, 0, 7);
+  ctx.stroke();
+}
+
+function drawChaseArrow(ctx, from, to) {
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  if (length < 55) return;
+  ctx.save();
+  ctx.translate(from.x, from.y);
+  ctx.rotate(Math.atan2(to.y - from.y, to.x - from.x));
+  const tip = length - 40;
+  ctx.fillStyle = 'rgba(255,46,99,0.9)';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(18, -5);
+  ctx.lineTo(tip - 20, -7);
+  ctx.lineTo(tip - 20, -17);
+  ctx.lineTo(tip, 0);
+  ctx.lineTo(tip - 20, 17);
+  ctx.lineTo(tip - 20, 7);
+  ctx.lineTo(18, 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+// A struck ball shows how high it has risen: a ring on the grass and a post up to the ball.
+function drawFlightHeight(ctx, ball, ground, at) {
+  if (ball.kind !== 'shot' || ball.owner || ball.z < 1) return;
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([7, 6]);
+  ctx.beginPath();
+  ctx.moveTo(ground.x, ground.y);
+  ctx.lineTo(at.x, at.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.ellipse(ground.x, ground.y, 18, 8, 0, 0, 7);
+  ctx.stroke();
 }
 
 function flame(ctx, x, y, r, hot) {
@@ -102,6 +153,7 @@ export function drawBall(ctx, match) {
   ctx.ellipse(ground.x, ground.y, 9, 4, 0, 0, 7);
   ctx.fill();
 
+  drawFlightHeight(ctx, ball, ground, at);
   const flying = !ball.owner && Math.hypot(ball.vx, ball.vy) > 18;
   if (flying) {
     history.forEach((h, i) => {
@@ -127,7 +179,6 @@ export function drawBall(ctx, match) {
     ctx.arc(at.x + Math.cos(a) * r * 0.55, at.y + Math.sin(a) * r * 0.55, r * 0.22, 0, 7);
     ctx.fill();
   }
-  return TEAMS;
 }
 
 export function drawShotMeter(ctx, match, charge) {

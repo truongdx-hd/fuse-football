@@ -80,15 +80,15 @@ const playUntil = (seeds, moment, side = -1) => run(`(async () => {
   return null;
 })()`);
 
-const seeds = Array.from({ length: 60 }, (_, i) => 1000 + i * 31);
+const seeds = Array.from({ length: 150 }, (_, i) => 1000 + i * 31);
 // cover: a lit-fuse shot by the orange side in flight at the far goal, the numbered move still on the grass
-console.log(await playUntil(seeds, `(m) => { const b = m.ball, t = m.teams[0]; return b.kind === 'shot' && !b.owner && b.heat >= 3 && b.last.side === 0 && b.x - b.last.x > 9 && b.x < 93 && b.z > 2 && t.trail.length === 3 && t.trail.every((l) => l.age < 5) && t.score > m.teams[1].score && m.players.some((p) => p.side === 1 && p.role === 'keeper' && p.dive > 0); }`));
+console.log(await playUntil(seeds, `(m) => { const b = m.ball, t = m.teams[0]; const apart = (min) => m.players.every((p, i) => m.players.every((q, j) => j <= i || Math.hypot(p.x - q.x, p.y - q.y) > min)); const open = m.teams[0].trail.every((l) => m.players.every((p) => Math.hypot(p.x - (l.x1 + l.x2) / 2, p.y - (l.y1 + l.y2) / 2 + 3) > 5.5)); return apart(5) && open && b.kind === 'shot' && !b.owner && b.heat >= 3 && b.last.side === 0 && b.x - b.last.x > 9 && b.x < 93 && b.z > 2.6 && t.trail.length === 3 && t.trail.every((l) => l.age < 5) && t.score > m.teams[1].score && m.players.some((p) => p.side === 1 && p.role === 'keeper' && p.dive > 0); }`));
 await shoot('1-fuse-shot.jpg');
 console.log(await playUntil(seeds.slice(3), `(m) => m.phase === 'goal' && m.wait < 2.3 && m.teams[0].score >= 2 && m.ball.x > 50`));
 await shoot('2-goal.jpg');
-// build-up in your colours: two passes strung together, defenders closing, the third pass lined up
-console.log(await playUntil(seeds.slice(11), `(m) => { const o = m.ball.owner; return m.phase === 'play' && o && o.side === 0 && o.role !== 'keeper' && m.teams[0].chain === 2 && o.x > 35 && o.x < 70 && o.y > 36 && m.players.filter((p) => p !== o && Math.hypot(p.x - o.x, p.y - o.y) < 10).length <= 1 && o.hold > 0.1 && m.teams[0].trail.length === 2 && m.players.some((p) => p.side === 1 && Math.hypot(p.x - o.x, p.y - o.y) < 9) && m.teams[0].score + m.teams[1].score >= 1; }`, 0));
-await shoot('3-build-up.jpg');
+// the press: the orange side hunts the ball with two chasers while the rival tries to string a move
+console.log(await playUntil(seeds.slice(11), `(m) => { const o = m.ball.owner; if (!(m.phase === 'play' && o && o.side === 1 && o.role !== 'keeper' && m.teams[0].press && m.teams[1].chain >= 1 && o.x > 25 && o.x < 75 && o.y > 12 && o.y < 44 && m.clock > 25)) return false; const d = m.players.filter((p) => p.side === 0 && p.role !== 'keeper').map((p) => Math.hypot(p.x - o.x, p.y - o.y)).sort((a, b) => a - b); return m.players.every((p, i) => m.players.every((q, j) => j <= i || Math.hypot(p.x - q.x, p.y - q.y) > 6)) && d[0] > 9 && d[1] < 24 && m.players.some((p) => p.side === 0 && p.stamina < 0.6); }`));
+await shoot('3-press.jpg');
 console.log(await playUntil(seeds.slice(7), `(m) => m.phase === 'fulltime' && m.teams[0].score > m.teams[1].score && m.teams[1].score >= 1`));
 await shoot('4-full-time.jpg');
 

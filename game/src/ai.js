@@ -129,7 +129,20 @@ function keepGoal(match, p, dt) {
   return toward(p, { x: lineX + dir * out, y: clamp(30 + (ball.y - 30) * 0.38, GOAL.top + 1, GOAL.bottom - 1) }, false);
 }
 
+// A computer side calls the press when the rival brings the ball into its attacking half, or when it
+// is chasing the game, as long as its legs can take it.
+function callPress(match, side) {
+  const carrier = match.ball.owner;
+  const team = match.teams[side];
+  if (!carrier || carrier.side === side) { team.press = false; return; }
+  const high = (carrier.x - 50) * TEAMS[side].dir > 8;
+  const chasing = team.score < match.teams[1 - side].score;
+  const legs = match.players.filter((p) => p.side === side && p.role !== 'keeper').reduce((sum, p) => sum + p.stamina, 0) / 4;
+  team.press = (high || chasing) && legs > 0.45;
+}
+
 export function thinkPlayers(match, dt) {
+  for (const side of [0, 1]) if (side !== match.humanSide) callPress(match, side);
   const ball = match.ball;
   const order = [0, 1].map((side) =>
     match.players

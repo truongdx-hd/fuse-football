@@ -8,7 +8,7 @@
 
 ![A lit fuse shot](screenshots/1-fuse-shot.jpg)
 
-![Building the move](screenshots/3-build-up.jpg)
+![Two chasers press the ball carrier](screenshots/3-press.jpg)
 
 | Input | Action |
 | --- | --- |
@@ -24,7 +24,7 @@
 
 Everything is drawn on one canvas and every sound is synthesised; no assets and no network.
 
-- `game/src/` rules (`match.js`), ball skills and the fuse (`actions.js`), movement and saves (`physics.js`), computer players (`ai.js`), input and audio
+- `game/src/` rules (`match.js`), ball skills and the fuse (`actions.js`), movement and saves (`physics.js`), computer players, who call their own press (`ai.js`), input and audio
 - `game/src/render/` camera, stadium and crowd, pitch and goals, players, ball and passing trail, scoreboard
 - `node tools/balance.mjs` plays computer matches and prints goals and passing figures; `node tools/shoot.mjs` takes the screenshots from the running game
 

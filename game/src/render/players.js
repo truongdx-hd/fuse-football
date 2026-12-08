@@ -12,11 +12,11 @@ function limb(ctx, x1, y1, x2, y2, width, colour) {
 }
 
 function drawStaminaBar(ctx, p, x, y, k) {
-  const w = 30 * k;
-  ctx.fillStyle = 'rgba(0,0,0,0.55)';
-  ctx.fillRect(x - w / 2 - 1, y + 6 * k, w + 2, 6);
+  const w = 42 * k;
+  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillRect(x - w / 2 - 2, y + 6 * k - 1, w + 4, 11);
   ctx.fillStyle = p.stamina > 0.55 ? '#8dff6a' : p.stamina > 0.28 ? '#ffd23f' : '#ff4d4d';
-  ctx.fillRect(x - w / 2, y + 6 * k + 1, w * p.stamina, 4);
+  ctx.fillRect(x - w / 2, y + 6 * k + 1, w * p.stamina, 7);
 }
 
 export function drawPlayer(ctx, match, p) {
