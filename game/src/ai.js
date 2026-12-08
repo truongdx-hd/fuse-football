@@ -107,7 +107,8 @@ function keepGoal(match, p, dt) {
   const dir = TEAMS[p.side].dir;
   const ball = match.ball;
   const lineX = dir > 0 ? 2.2 : 97.8;
-  const incoming = !ball.owner && ball.vx * dir < -14 && Math.abs(ball.x - lineX) < 42;
+  const struck = ball.kind === 'shot' || ball.kind === 'loose';
+  const incoming = !ball.owner && struck && ball.vx * dir < -14 && Math.abs(ball.x - lineX) < 42;
   if (incoming) {
     p.react += dt;
     // the keeper facing you is a shade slower than your own, so a well-placed shot pays

@@ -87,7 +87,7 @@ await shoot('1-fuse-shot.jpg');
 console.log(await playUntil(seeds.slice(3), `(m) => m.phase === 'goal' && m.wait < 2.3 && m.teams[0].score >= 2 && m.ball.x > 50`));
 await shoot('2-goal.jpg');
 // build-up in your colours: two passes strung together, defenders closing, the third pass lined up
-console.log(await playUntil(seeds.slice(11), `(m) => { const o = m.ball.owner; return m.phase === 'play' && o && o.side === 0 && o.role !== 'keeper' && m.teams[0].chain === 2 && o.x > 35 && o.x < 70 && o.hold > 0.1 && m.teams[0].trail.length === 2 && m.players.some((p) => p.side === 1 && Math.hypot(p.x - o.x, p.y - o.y) < 9) && m.teams[0].score + m.teams[1].score >= 1; }`, 0));
+console.log(await playUntil(seeds.slice(11), `(m) => { const o = m.ball.owner; return m.phase === 'play' && o && o.side === 0 && o.role !== 'keeper' && m.teams[0].chain === 2 && o.x > 35 && o.x < 70 && o.y > 36 && m.players.filter((p) => p !== o && Math.hypot(p.x - o.x, p.y - o.y) < 10).length <= 1 && o.hold > 0.1 && m.teams[0].trail.length === 2 && m.players.some((p) => p.side === 1 && Math.hypot(p.x - o.x, p.y - o.y) < 9) && m.teams[0].score + m.teams[1].score >= 1; }`, 0));
 await shoot('3-build-up.jpg');
 console.log(await playUntil(seeds.slice(7), `(m) => m.phase === 'fulltime' && m.teams[0].score > m.teams[1].score && m.teams[1].score >= 1`));
 await shoot('4-full-time.jpg');
