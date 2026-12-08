@@ -51,8 +51,9 @@ export function whistleFoul(match, offender, victim, foul) {
     team[card === 'red' ? 'reds' : 'yellows']++;
     if (card === 'red') sendOff(match, offender);
   }
-  match.referee.x = clamp(spot.x - 5, 3, 97);
-  match.referee.y = clamp(spot.y + 4, 3, 57);
+  // he stands upfield of the foul, behind it from the camera, so nobody is hidden
+  match.referee.x = clamp(spot.x + (spot.x > 50 ? -9 : 9), 3, 97);
+  match.referee.y = clamp(spot.y - 9, 3, 57);
   match.referee.card = card;
   match.referee.show = card ? 2.4 : 1;
   match.events.push('whistle');

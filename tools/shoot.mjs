@@ -90,12 +90,12 @@ const seeds = Array.from({ length: 150 }, (_, i) => 1000 + i * 31);
 // cover: a lit-fuse shot by the orange side in flight at the far goal, the numbered move still on the grass
 console.log(await playUntil(seeds, `(m) => { const b = m.ball, t = m.teams[0]; const apart = (min) => m.players.every((p, i) => m.players.every((q, j) => j <= i || Math.hypot(p.x - q.x, p.y - q.y) > min)); const open = m.teams[0].trail.every((l) => m.players.every((p) => Math.hypot(p.x - (l.x1 + l.x2) / 2, p.y - (l.y1 + l.y2) / 2 + 3) > 5.5)); return apart(5) && open && b.kind === 'shot' && !b.owner && b.heat >= 3 && b.last.side === 0 && b.x - b.last.x > 9 && b.x < 93 && b.z > 2.6 && t.trail.length === 3 && t.trail.every((l) => l.age < 5) && t.score > m.teams[1].score && m.players.some((p) => p.side === 1 && p.role === 'keeper' && p.dive > 0); }`));
 await shoot('1-fuse-shot.jpg');
-console.log(await playUntil(seeds.slice(3), `(m) => m.phase === 'goal' && m.wait < 2.3 && m.teams[0].score >= 2 && m.ball.x > 50`));
+console.log(await playUntil(seeds.slice(3), `(m) => m.phase === 'goal' && m.wait < 2.3 && m.teams[0].score >= 2 && m.ball.x > 50 && m.ball.last.side === 0 && m.players.every((p) => p === m.ball.last || Math.hypot(p.x - m.ball.last.x, p.y - m.ball.last.y) > 7)`));
 await shoot('2-goal.jpg');
 // discipline: the referee holds up a card and the penalty is on the spot
 console.log(await playUntil([...seeds, ...seeds.map((n) => n + 5000), ...seeds.map((n) => n + 9000)], `(m) => m.phase === 'restart' && m.wait < 1.2 && m.penalty && m.penalty.side === 0 && !!m.referee.card`));
 await shoot('3-penalty.jpg');
-console.log(await playUntil(seeds.slice(7), `(m) => m.phase === 'fulltime' && m.teams[0].score > m.teams[1].score && m.teams[1].score >= 2 && m.teams[0].yellows + m.teams[1].yellows > 1`, -1, 1));
+console.log(await playUntil(seeds.slice(7), `(m) => m.phase === 'fulltime' && m.teams[0].score > m.teams[1].score && m.teams[1].score >= 2 && m.teams[0].yellows + m.teams[1].yellows > 1 && m.teams[0].corners > 1 && m.teams[1].corners > 0`, -1, 1));
 await shoot('4-full-time.jpg');
 
 console.log(errors.slice(0, 3));

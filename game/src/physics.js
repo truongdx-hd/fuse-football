@@ -69,10 +69,13 @@ function keeperSave(match, keeper) {
     announce(match, 'SAVE!', keeper.name, keeper.side, 1);
     match.events.push('save');
   }
-  if (speed > 47 && match.random() < 0.55) {
-    ball.vx = -ball.vx * 0.35;
-    ball.vy = (match.random() - 0.5) * 34;
-    ball.vz = 7;
+  if (speed > 40 && match.random() < 0.65) {
+    // parried back into play, or tipped round the post for a corner
+    const tipped = match.random() < 0.6;
+    const away = ball.y < 30 ? -1 : 1;
+    ball.vx = tipped ? Math.sign(ball.vx) * 16 : -ball.vx * 0.35;
+    ball.vy = tipped ? away * 46 : (match.random() - 0.5) * 34;
+    ball.vz = tipped ? 11 : 7;
     ball.kind = 'loose';
     ball.heat = 0;
     ball.last = keeper;
