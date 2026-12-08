@@ -64,6 +64,17 @@ export function shoot(match, player, aimY, charge) {
   if (match.penalty === player) guessPenalty(match, player, y);
   release(match, player, v.x * speed, v.y * speed, vz, 'shot');
   match.ball.heat = fuse;
+  // the move behind a lit shot, kept for the broadcast card and camera
+  if (fuse >= FUSE_MAX) {
+    match.move = {
+      names: [...team.trail.map((leg) => leg.by), player.name],
+      power: Math.round(speed),
+      boost: Math.round(fuse * 5 * tired),
+      delay: (fuse * 0.056).toFixed(2),
+      side: player.side,
+      at: match.time,
+    };
+  }
   team.chain = 0;
   team.shots++;
   if (y > GOAL.top && y < GOAL.bottom && height < GOAL.height) team.onTarget++;
@@ -98,7 +109,7 @@ export function control(match, player) {
     if (team.chain === 0) team.trail = []; // a new move starts its own drawing on the grass
     team.chain = Math.min(FUSE_MAX, team.chain + 1);
     team.bestChain = Math.max(team.bestChain, team.chain);
-    team.trail.push({ x1: ball.from.x, y1: ball.from.y, x2: player.x, y2: player.y, n: team.chain, age: 0 });
+    team.trail.push({ x1: ball.from.x, y1: ball.from.y, x2: player.x, y2: player.y, n: team.chain, age: 0, by: previous.name });
     if (team.trail.length > FUSE_MAX) team.trail.shift();
     match.events.push(team.chain >= FUSE_MAX ? 'lit' : 'tick');
   } else if (!previous || previous.side !== player.side) {

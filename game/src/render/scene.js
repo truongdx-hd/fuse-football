@@ -4,7 +4,7 @@ import { drawStadium } from './stadium.js';
 import { drawPitch, drawGoal } from './pitch.js';
 import { drawPlayer, drawReferee } from './players.js';
 import { drawPassTrail, drawGuides, drawPress, drawBall, drawShotMeter } from './effects.js';
-import { drawScoreboard, drawStaminaBoards, drawControls, drawBanner } from './hud.js';
+import { drawScoreboard, drawStaminaBoards, drawControls, drawBanner, drawMoveCard } from './hud.js';
 import { drawTitle, drawFullTime } from './menus.js';
 
 // After a goal the camera dives into the scoring end, then pulls back for the restart.
@@ -20,9 +20,21 @@ function goalCamera(ctx, match) {
   ctx.translate(-focusX, -focusY);
 }
 
+// While a lit shot is in the air the camera leans in on the shooter's end.
+function fuseCamera(ctx, match) {
+  const ball = match.ball;
+  if (match.phase !== 'play' || ball.owner || ball.heat < 3 || !match.move) return;
+  const push = Math.min(1, (match.time - match.move.at) * 9);
+  const aim = project(ball.x < 50 ? 24 : 76, 30);
+  ctx.translate(640, 400);
+  ctx.scale(1 + 0.42 * push, 1 + 0.42 * push);
+  ctx.translate(-640 - (aim.x - 640) * 0.72 * push, -400 - (aim.y - 430) * push);
+}
+
 export function drawScene(ctx, match, view) {
   ctx.save();
   goalCamera(ctx, match);
+  fuseCamera(ctx, match);
   if (match.shake > 0) ctx.translate(Math.sin(match.time * 90) * match.shake * 7, Math.cos(match.time * 70) * match.shake * 5);
   drawStadium(ctx, match);
   drawPitch(ctx);
@@ -41,6 +53,7 @@ export function drawScene(ctx, match, view) {
   drawScoreboard(ctx, match);
   drawControls(ctx);
   drawStaminaBoards(ctx, match);
+  drawMoveCard(ctx, match);
   drawBanner(ctx, match);
   if (view.screen === 'title') drawTitle(ctx, view.setup, view.cup);
   else if (match.phase === 'fulltime') drawFullTime(ctx, match, view.cup);

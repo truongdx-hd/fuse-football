@@ -73,6 +73,17 @@ export function drawControls(ctx) {
   }
 }
 
+// The broadcast card for a lit shot: who built it, what the fuse added, and what else the game holds.
+export function drawMoveCard(ctx, match) {
+  const move = match.move;
+  if (!move || match.phase !== 'play' || match.time - move.at > 1.4) return;
+  panel(ctx, 278, 640, 724, 118, 'rgba(14,8,28,0.94)');
+  panel(ctx, 278, 640, 724, 6, TEAMS[move.side].shirt, 3);
+  text(ctx, move.names.join('  ▸  '), 640, 668, 28, '#ffe66b');
+  text(ctx, `POWER ${move.power}  (+${move.boost} FUSE)    ·    KEEPER ${move.delay}s LATE`, 640, 705, 24, '#fff');
+  text(ctx, '8-CLUB CUP · 3 FORMATIONS · 3 LEVELS · FOULS, CARDS, PENALTIES', 640, 739, 18, '#ffb13d');
+}
+
 export function drawBanner(ctx, match) {
   const b = match.banner;
   if (!b.text || b.age > b.life || match.phase === 'fulltime') return;
