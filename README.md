@@ -30,8 +30,9 @@ Before every cup tie a match-day screen shows the bracket so far, the next rival
 
 Everything is drawn on one canvas and every sound is synthesised; no assets and no network.
 
-- `game/src/` the cup (`cup.js`), fouls and cards (`referee.js`), rules (`match.js`), ball skills and the fuse (`actions.js`), movement and saves (`physics.js`), computer players, who call their own press (`ai.js`), input and audio
-- `game/src/render/` camera, stadium and crowd, pitch and goals, players, ball and passing trail, scoreboard
+- `game/src/rules.js` fouls, cards, penalties, restarts, passing and the fuse, the cup
+- `game/src/players.js` computer players who call their own press, the keeper, physics
+- `game/src/view.js` camera, stadium and crowd, pitch and goals, players, ball and passing trail, scoreboard
 - `node tools/balance.mjs` plays computer matches and prints goals and passing figures; `node tools/shoot.mjs` takes the screenshots from the running game
 
 ```sh

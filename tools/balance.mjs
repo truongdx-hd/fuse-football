@@ -1,6 +1,6 @@
 // Plays computer-against-computer matches and prints goals, shots and passing chains.
-import { createMatch } from '../game/src/match.js';
-import { stepMatch } from '../game/src/simulate.js';
+import { createMatch } from '../game/src/rules.js';
+import { stepMatch } from '../game/src/players.js';
 
 const games = Number(process.argv[2] ?? 20);
 const sum = { goals: 0, shots: 0, onTarget: 0, passes: 0, chain3: 0, fuseGoals: 0, draws: 0, fouls: 0, yellows: 0, reds: 0, corners: 0 };

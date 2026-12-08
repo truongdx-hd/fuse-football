@@ -50,10 +50,10 @@ const shoot = async (name) => {
 
 // Step a computer-played match (the first player marked as yours) until `moment` is true, then draw.
 const playUntil = (seeds, moment, side = -1, stage = 0) => run(`(async () => {
-  const { createCup, settleRound, opponentOf, ROUNDS } = await import('./src/cup.js');
-  const { createMatch } = await import('./src/match.js');
-  const { project } = await import('./src/render/camera.js');
-  const { rankPasses } = await import('./src/ai.js');
+  const { createCup, settleRound, opponentOf, ROUNDS } = await import('./src/rules.js');
+  const { createMatch } = await import('./src/rules.js');
+  const { project } = await import('./src/view.js');
+  const { rankPasses } = await import('./src/players.js');
   const f = window.__fuse, g = f.game;
   g.frozen = true;
   for (const seed of ${JSON.stringify(seeds)}) {
@@ -93,7 +93,7 @@ console.log(await playUntil([23258], `(m) => m.time > 29.96 && m.ball.kind === '
 await shoot('1-fuse-shot.jpg');
 // match day: the setup screen before the semi-final, with the bracket and both line-ups
 await run(`(async () => {
-  const { createCup, settleRound } = await import('./src/cup.js');
+  const { createCup, settleRound } = await import('./src/rules.js');
   const f = window.__fuse, cup = createCup(7);
   settleRound(cup, 3, 1);
   f.game.cup = cup;
