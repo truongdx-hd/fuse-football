@@ -19,7 +19,6 @@ const game = { screen: 'title', paused: false, seed: 11, match: createMatch(11, 
 
 function kickOffMatch() {
   game.seed += 97;
-  if (setup.cup && (game.cup.champion || game.cup.out)) game.cup = createCup(game.seed);
   const rival = setup.cup ? opponentOf(game.cup) : CLUBS[0];
   game.match = createMatch(game.seed, 0, {
     rival,
@@ -32,6 +31,13 @@ function kickOffMatch() {
   game.settled = false;
   game.screen = 'play';
   startAudio();
+}
+
+// Between cup ties: back to the team sheet, with the bracket updated and the next rival named.
+function openMatchDay() {
+  if (game.cup.champion || game.cup.out) game.cup = createCup(++game.seed);
+  game.match = createMatch(++game.seed, -1);
+  game.screen = 'title';
 }
 
 function pressButton() {
@@ -49,7 +55,10 @@ function handleMenuKeys() {
   } else if (game.match.phase === 'fulltime') {
     const [mine, theirs] = game.match.teams;
     if (setup.cup && !game.settled) { settleRound(game.cup, mine.score, theirs.score); game.settled = true; }
-    if (input.taps.includes('Enter')) kickOffMatch();
+    if (input.taps.includes('Enter')) {
+      if (setup.cup) openMatchDay();
+      else kickOffMatch();
+    }
   }
   if (input.taps.includes('KeyP')) game.paused = !game.paused;
   if (input.taps.includes('KeyM')) toggleMute();

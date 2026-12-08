@@ -1,6 +1,6 @@
 // The match setup screen, the cup bracket and the full-time report.
-import { SCREEN, TEAMS } from '../config.js';
-import { CLUBS, ROUNDS, LEVELS, SHAPES, SHAPE_NAMES, LENGTHS } from '../cup.js';
+import { SCREEN, TEAMS, FORMATIONS, NAMES } from '../config.js';
+import { CLUBS, ROUNDS, LEVELS, SHAPES, SHAPE_NAMES, LENGTHS, opponentOf } from '../cup.js';
 import { text, panel } from './draw.js';
 
 // Click targets of the setup screen, filled as it is drawn and read by the main loop.
@@ -43,34 +43,78 @@ export function drawBracket(ctx, cup, x, y) {
   text(ctx, end, x + 271, y + 352, 20, cup.out ? '#ff8d6a' : '#ffe66b');
 }
 
+// The team sheet of the next match: both fives on a small pitch in the shapes they will play.
+function drawLineUps(ctx, shape, rival) {
+  panel(ctx, 578, 520, 660, 232, '#241a3e', 16);
+  const x = 740, y = 556, w = 336, h = 184;
+  panel(ctx, x, y, w, h, '#2c9149', 8);
+  ctx.strokeStyle = '#e9fbe9';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 7, y + 7, w - 14, h - 14);
+  ctx.strokeRect(x + 7, y + 54, 30, h - 108);
+  ctx.strokeRect(x + w - 37, y + 54, 30, h - 108);
+  ctx.beginPath();
+  ctx.moveTo(x + w / 2, y + 7);
+  ctx.lineTo(x + w / 2, y + h - 7);
+  ctx.moveTo(x + w / 2 + 28, y + h / 2);
+  ctx.arc(x + w / 2, y + h / 2, 28, 0, 7);
+  ctx.stroke();
+  [[TEAMS[0], shape, 0], [rival, rival.formation, 1]].forEach(([club, form, side]) => {
+    const column = side ? 1157 : 659;
+    text(ctx, club.long.toUpperCase(), column, 542, 17, side ? '#fff' : club.shirt);
+    text(ctx, SHAPE_NAMES[form], column, 566, 15, '#ffe66b');
+    text(ctx, side ? rival.habit : 'your team', column, 587, 15, '#c9bfe6', 'center', 600);
+    FORMATIONS[form].forEach((spot, i) => {
+      const along = 0.06 + spot.x * 0.63;
+      const px = x + w * (side ? 1 - along : along);
+      const py = y + 20 + (h - 40) * spot.y;
+      ctx.fillStyle = spot.role === 'keeper' ? club.keeper : club.shirt;
+      ctx.strokeStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(px, py, 13, 0, 7);
+      ctx.fill();
+      ctx.stroke();
+      text(ctx, spot.number, px, py + 1, 14, '#fff');
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#111';
+      ctx.strokeText(spot.number, px, py + 1);
+      text(ctx, spot.number, px, py + 1, 14, '#fff');
+      ctx.lineWidth = 2;
+      text(ctx, `${spot.number}  ${NAMES[side][i]}`, column - 52, 615 + i * 27, 17, '#fff', 'left', 700);
+    });
+  });
+  text(ctx, 'LINE-UPS', x + w / 2, 539, 17, '#ffb13d');
+}
+
 export function drawTitle(ctx, setup, cup) {
   buttons.length = 0;
+  const rival = setup.cup ? opponentOf(cup) : CLUBS[0];
   panel(ctx, 0, 0, SCREEN.width, SCREEN.height, 'rgba(10,6,24,0.6)', 0);
-  panel(ctx, 40, 40, 1200, 720, 'rgba(18,10,36,0.96)', 28);
-  text(ctx, 'FUSE FOOTBALL', 640, 100, 70, '#ffb13d');
-  text(ctx, 'Three passes light the fuse. Build the move, then let it burn.', 640, 150, 22, '#f3e9dc', 'center', 600);
+  panel(ctx, 24, 14, 1232, 744, 'rgba(18,10,36,0.97)', 28);
+  text(ctx, 'FUSE FOOTBALL', 310, 66, 56, '#ffb13d');
+  text(ctx, 'Three passes light the fuse.', 310, 110, 21, '#f3e9dc', 'center', 600);
+  text(ctx, setup.cup ? `NEXT: ${ROUNDS[cup.stage]}` : 'FRIENDLY MATCH', 908, 52, 34, '#fff');
+  text(ctx, `EMBER ROVERS  v  ${rival.long.toUpperCase()}`, 908, 94, 26, '#ffe66b');
 
-  const row = (label, y) => text(ctx, label, 80, y, 17, '#a99cc4', 'left');
-  row('MODE', 196);
-  chip(ctx, 80, 210, 280, 'HARBOUR NIGHT CUP', setup.cup, 'cup', true);
-  chip(ctx, 372, 210, 168, 'FRIENDLY', !setup.cup, 'cup', false);
-  row('DIFFICULTY', 284);
-  LEVELS.forEach((level, i) => chip(ctx, 80 + i * 155, 298, 145, level.name, setup.level === i, 'level', i));
-  row('YOUR FORMATION', 372);
-  SHAPES.forEach((shape, i) => chip(ctx, 80, 386 + i * 52, 460, SHAPE_NAMES[shape], setup.shape === shape, 'shape', shape));
-  row('HALF LENGTH', 562);
-  LENGTHS.forEach((s, i) => chip(ctx, 80 + i * 155, 576, 145, `${s} SEC`, setup.length === s, 'length', s));
+  const row = (label, y) => text(ctx, label, 56, y, 17, '#a99cc4', 'left');
+  row('MODE', 156);
+  chip(ctx, 56, 170, 300, 'HARBOUR NIGHT CUP', setup.cup, 'cup', true);
+  chip(ctx, 368, 170, 168, 'FRIENDLY', !setup.cup, 'cup', false);
+  row('DIFFICULTY', 250);
+  LEVELS.forEach((level, i) => chip(ctx, 56 + i * 165, 264, 150, level.name, setup.level === i, 'level', i));
+  row('YOUR FORMATION', 344);
+  SHAPES.forEach((shape, i) => chip(ctx, 56, 358 + i * 54, 480, SHAPE_NAMES[shape], setup.shape === shape, 'shape', shape));
+  row('HALF LENGTH', 540);
+  LENGTHS.forEach((s, i) => chip(ctx, 56 + i * 165, 554, 150, `${s} SEC`, setup.length === s, 'length', s));
 
-  if (setup.cup) drawBracket(ctx, cup, 650, 200);
-  else text(ctx, `Single match against ${CLUBS[0].long}`, 920, 400, 24, '#e9e0ff');
+  if (setup.cup) drawBracket(ctx, cup, 637, 140);
+  else text(ctx, `Single match against ${rival.long}`, 908, 320, 24, '#e9e0ff');
+  drawLineUps(ctx, setup.shape, rival);
 
-  panel(ctx, 80, 650, 460, 70, '#ff6a2b', 14);
-  text(ctx, 'KICK OFF  (ENTER)', 310, 686, 30, '#1b0e10');
-  buttons.push({ x: 80, y: 650, w: 460, h: 70, id: 'start' });
-  text(ctx, 'WASD run · SHIFT sprint · CLICK pass · RIGHT CLICK lob', 900, 654, 17, '#ffe66b', 'center', 700);
-  text(ctx, 'hold SPACE shoot · E team press · F tackle · Q switch', 900, 680, 17, '#ffe66b', 'center', 700);
-  text(ctx, 'P pause · M mute', 900, 706, 17, '#ffe66b', 'center', 700);
-  text(ctx, 'Slides from behind risk free kicks, penalties and cards.', 900, 734, 16, '#c9bfe6', 'center', 600);
+  panel(ctx, 56, 636, 480, 76, '#ff6a2b', 14);
+  text(ctx, 'KICK OFF  (ENTER)', 296, 675, 32, '#1b0e10');
+  buttons.push({ x: 56, y: 636, w: 480, h: 76, id: 'start' });
+  text(ctx, 'Slides from behind risk free kicks, penalties and cards.', 296, 736, 16, '#c9bfe6', 'center', 600);
 }
 
 export function drawFullTime(ctx, match, cup) {

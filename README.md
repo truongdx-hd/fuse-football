@@ -6,7 +6,11 @@
 
 **Fuse Football** is five-a-side soccer under harbour lights. String three passes together without losing the ball and the fuse lights: your next shot flies faster, burns, and keepers struggle to hold it. Win three knock-out ties to lift the **Harbour Night Cup**: eight clubs with their own colours and formations, three difficulty levels, three formations of your own, golden goal when a tie is level, or play a single friendly. A referee follows play: mistimed slides give free kicks, penalties, yellow and red cards. Two halves, a clock, a scoreboard, corners, goal kicks, kick-ins, saves, posts and a full-time report.
 
+Before every cup tie a match-day screen shows the bracket so far, the next rival and both line-ups on a small pitch, so you can change formation, difficulty or half length before kick-off.
+
 ![A lit fuse shot](screenshots/1-fuse-shot.jpg)
+
+![Match day: bracket and line-ups before the semi-final](screenshots/2-match-day.jpg)
 
 ![A red card and a penalty](screenshots/3-penalty.jpg)
 

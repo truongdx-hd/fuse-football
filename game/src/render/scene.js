@@ -20,15 +20,14 @@ function goalCamera(ctx, match) {
   ctx.translate(-focusX, -focusY);
 }
 
-// While a lit shot is in the air the camera leans in on the shooter's end.
+// While a lit shot is in the air the camera leans in a little, keeping both goals in frame.
 function fuseCamera(ctx, match) {
   const ball = match.ball;
   if (match.phase !== 'play' || ball.owner || ball.heat < 3 || !match.move) return;
   const push = Math.min(1, (match.time - match.move.at) * 9);
-  const aim = project(ball.x < 50 ? 24 : 76, 30);
-  ctx.translate(640, 400);
-  ctx.scale(1 + 0.42 * push, 1 + 0.42 * push);
-  ctx.translate(-640 - (aim.x - 640) * 0.72 * push, -400 - (aim.y - 430) * push);
+  ctx.translate(640, 440);
+  ctx.scale(1 + 0.05 * push, 1 + 0.05 * push);
+  ctx.translate(-640, -440);
 }
 
 export function drawScene(ctx, match, view) {
@@ -55,7 +54,10 @@ export function drawScene(ctx, match, view) {
   drawStaminaBoards(ctx, match);
   drawMoveCard(ctx, match);
   drawBanner(ctx, match);
-  if (view.screen === 'title') drawTitle(ctx, view.setup, view.cup);
+  if (view.screen === 'title') {
+    drawTitle(ctx, view.setup, view.cup);
+    drawControls(ctx);
+  }
   else if (match.phase === 'fulltime') drawFullTime(ctx, match, view.cup);
 }
 
